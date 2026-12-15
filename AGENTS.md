@@ -1,4 +1,4 @@
-# AGENTS.md - E-commerce Smart Agent
+# AGENTS.md - Smart Agent
 
 > **IMPORTANT**: `AGENTS.md` files are the source of truth for AI agent instructions. Always update the relevant `AGENTS.md` file when adding or modifying agent guidance. Do not add durable guidance to editor-specific rule files only.
 

@@ -1,4 +1,4 @@
-"""Alert service for the E-commerce Smart Agent.
+"""Alert service for the Smart Agent.
 
 Provides persistent alert management with email, webhook, PagerDuty, and OpsGenie
 integrations. Includes suppression, deduplication, and SLA tracking.
@@ -512,7 +512,7 @@ class AlertService:
             "payload": {
                 "summary": f"[{event.severity.value}] {event.name}: {event.message}",
                 "severity": _map_to_pagerduty_severity(event.severity),
-                "source": "ecommerce-smart-agent",
+                "source": "smart-agent",
                 "custom_details": {
                     "metric_value": event.metric_value,
                     "threshold": event.threshold,
@@ -545,7 +545,7 @@ class AlertService:
             "message": f"[{event.severity.value}] {event.name}: {event.message}",
             "priority": _map_to_opsgenie_priority(event.severity),
             "alias": f"ecommerce-agent-{event.name}-{event.rule_id}",
-            "source": "ecommerce-smart-agent",
+            "source": "smart-agent",
             "details": {
                 "metric_value": event.metric_value,
                 "threshold": event.threshold,
@@ -768,7 +768,7 @@ class AlertService:
             "payload": {
                 "summary": f"[{event.severity.value}] {event.name}: {event.message}",
                 "severity": _map_to_pagerduty_severity(event.severity),
-                "source": "ecommerce-smart-agent",
+                "source": "smart-agent",
                 "custom_details": {
                     "metric_value": event.metric_value,
                     "threshold": event.threshold,
@@ -805,7 +805,7 @@ class AlertService:
             "message": f"[{event.severity.value}] {event.name}: {event.message}",
             "priority": _map_to_opsgenie_priority(event.severity),
             "alias": f"ecommerce-agent-{event.name}-{event.rule_id}",
-            "source": "ecommerce-smart-agent",
+            "source": "smart-agent",
             "details": {
                 "metric_value": event.metric_value,
                 "threshold": event.threshold,

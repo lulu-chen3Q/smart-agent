@@ -1,6 +1,6 @@
-# E-commerce Smart Agent
+# Smart Agent
 
-E-commerce Smart Agent 是一个先进的全栈智能客服系统，旨在通过结合大型语言模型（LLM）和人工审核流程，为电商平台提供高效、精准、安全的客户服务。
+Smart Agent 是一个先进的全栈智能客服系统，旨在通过结合大型语言模型（LLM）和人工审核流程，为电商平台提供高效、精准、安全的客户服务。
 
 ## 主要特性
 

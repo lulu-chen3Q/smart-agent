@@ -1,4 +1,4 @@
-"""Alert models for the E-commerce Smart Agent.
+"""Alert models for the Smart Agent.
 
 Defines database entities for alert rules, events, and notifications.
 """

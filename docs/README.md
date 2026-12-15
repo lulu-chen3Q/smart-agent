@@ -1,6 +1,6 @@
-# E-commerce Smart Agent 文档中心
+# Smart Agent 文档中心
 
-欢迎来到 E-commerce Smart Agent 的文档中心。本文档采用 [Diátaxis](https://diataxis.fr/) 框架组织，分为教程、操作指南、解释说明和参考资料四个象限。
+欢迎来到 Smart Agent 的文档中心。本文档采用 [Diátaxis](https://diataxis.fr/) 框架组织，分为教程、操作指南、解释说明和参考资料四个象限。
 
 ## 快速导航
 

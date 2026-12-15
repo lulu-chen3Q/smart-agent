@@ -5,7 +5,7 @@
 ## 项目配置
 
 ```bash
-PROJECT_NAME=E-commerce Smart Agent
+PROJECT_NAME=Smart Agent
 API_V1_STR=/api/v1
 ```
 
@@ -82,7 +82,7 @@ EMBEDDING_PROVIDER=auto
 ```bash
 LANGCHAIN_TRACING_V2=False
 LANGSMITH_API_KEY=
-LANGSMITH_PROJECT=ecommerce-smart-agent
+LANGSMITH_PROJECT=smart-agent
 LANGSMITH_OTEL_ENABLED=False
 ```
 

@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     _setup_logging()
     _setup_langsmith_tracing()
-    logger.info(" Starting E-commerce Smart Agent v4.1...")
+    logger.info(" Starting Smart Agent v4.1...")
 
     setup_otel_tracing()
     instrument_fastapi(app)

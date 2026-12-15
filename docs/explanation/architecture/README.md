@@ -1,6 +1,6 @@
 # 系统架构
 
-本节从宏观到微观介绍 E-commerce Smart Agent 的系统架构。
+本节从宏观到微观介绍 Smart Agent 的系统架构。
 
 - [项目骨架：痛点 · 目录 · 流程](./project-skeleton.md) — 新人/汇报速览：解决什么问题、目录骨架、主流程图
 - [架构概览](./overview.md) — 整体架构图与各层职责

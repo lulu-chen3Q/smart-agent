@@ -321,7 +321,7 @@ def generate_contact_points() -> Dict[str, Any]:
                         "settings": {
                             "title": "{{ .Status | toUpper }}: {{ .GroupLabels.alertname }}",
                             "text": "{{ .CommonAnnotations.description }}",
-                            "username": "E-commerce Smart Agent Alerts",
+                            "username": "Smart Agent Alerts",
                             "icon_emoji": ":warning:",
                             "url": "${SLACK_WEBHOOK_URL:-}"
                         },
@@ -538,7 +538,7 @@ def main():
     args = parser.parse_args()
     
     print("=" * 70)
-    print("  E-commerce Smart Agent - Alert Rules Migration Tool")
+    print("  Smart Agent - Alert Rules Migration Tool")
     print("  Phase 3.3: Prometheus -> Grafana Unified Alerting")
     print("=" * 70)
     print()

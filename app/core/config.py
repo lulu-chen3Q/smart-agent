@@ -183,7 +183,7 @@ class Settings(BaseSettings):
     # LangSmith / LangChain tracing
     LANGCHAIN_TRACING_V2: bool = False
     LANGSMITH_API_KEY: SecretStr = SecretStr("")
-    LANGSMITH_PROJECT: str = "ecommerce-smart-agent"
+    LANGSMITH_PROJECT: str = "smart-agent"
     LANGSMITH_OTEL_ENABLED: bool = False
     LANGSMITH_CELERY_TRACING: bool = True
 

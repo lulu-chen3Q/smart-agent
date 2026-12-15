@@ -1,6 +1,6 @@
 # Alert Response Runbook
 
-This document describes standard operating procedures for responding to alerts produced by the E-commerce Smart Agent observability system.
+This document describes standard operating procedures for responding to alerts produced by the Smart Agent observability system.
 
 ## Alert Severity Definitions
 

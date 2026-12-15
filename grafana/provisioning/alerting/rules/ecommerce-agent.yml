@@ -310,7 +310,7 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: "E-commerce Smart Agent is down"
+          summary: "Smart Agent is down"
           description: "The /metrics endpoint has been unreachable for more than 1 minute."
           runbook_url: "https://wiki.internal/observability/runbooks/service-down"
         labels:

@@ -88,5 +88,5 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "E-commerce Smart Agent is down"
+          summary: "Smart Agent is down"
           description: "The /metrics endpoint has been unreachable for more than 1 minute."

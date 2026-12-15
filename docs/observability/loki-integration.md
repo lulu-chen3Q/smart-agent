@@ -1,6 +1,6 @@
 # Grafana Loki Integration Guide
 
-This document describes how to integrate the E-commerce Smart Agent structured JSON logs with Grafana Loki for centralized log aggregation, search, and visualization.
+This document describes how to integrate the Smart Agent structured JSON logs with Grafana Loki for centralized log aggregation, search, and visualization.
 
 ## Overview
 
@@ -19,7 +19,7 @@ The application outputs structured JSON logs via ``app.core.structured_logging.J
 
 ```
 ┌─────────────────────────┐
-│  E-commerce Smart Agent │
+│  Smart Agent │
 │  (JSON logs to stdout)  │
 └───────────┬─────────────┘
             │
@@ -115,7 +115,7 @@ docker run -d \
   --log-driver=loki \
   --log-opt loki-url="http://loki:3100/loki/api/v1/push" \
   --log-opt loki-external-labels="job=ecommerce-agent,environment=production" \
-  ecommerce-smart-agent:latest
+  smart-agent:latest
 ```
 
 ## Grafana Dashboard Queries

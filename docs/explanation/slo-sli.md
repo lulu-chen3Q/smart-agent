@@ -1,10 +1,10 @@
-# SLO/SLI Reference for E-commerce Smart Agent
+# SLO/SLI Reference for Smart Agent
 
 > **Status**: Phase 3.2 — Core SLOs defined, recording rules deployed, Grafana dashboard available.
 
 ## Overview
 
-This document defines the **Service Level Objectives (SLOs)** and **Service Level Indicators (SLIs)** for the E-commerce Smart Agent. SLOs express the desired reliability target; SLIs are the concrete metrics that measure whether the target is met.
+This document defines the **Service Level Objectives (SLOs)** and **Service Level Indicators (SLIs)** for the Smart Agent. SLOs express the desired reliability target; SLIs are the concrete metrics that measure whether the target is met.
 
 All SLIs are derived from existing Prometheus metrics in `app/observability/metrics.py`. Recording rules in `prometheus/recording_rules.yml` pre-compute SLI values over the evaluation window to keep dashboard queries fast and consistent.
 

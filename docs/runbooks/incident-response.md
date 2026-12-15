@@ -1,7 +1,7 @@
 # Incident Response Runbook
 
 This document provides comprehensive incident response procedures for the
-E-commerce Smart Agent alerting system.
+Smart Agent alerting system.
 
 ## Alert Severity Definitions
 

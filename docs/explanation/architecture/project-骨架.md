@@ -7,7 +7,7 @@
 
 ## 1. 一句话定位
 
-**E-commerce Smart Agent** 是一套面向电商场景的全栈智能客服：C 端 SSE 对话 + B 端运营后台，后端以 FastAPI + LangGraph Multi-Agent 编排，叠加记忆、混合 RAG、风控人工审核、内容安全与可观测闭环。
+**Smart Agent** 是一套面向电商场景的全栈智能客服：C 端 SSE 对话 + B 端运营后台，后端以 FastAPI + LangGraph Multi-Agent 编排，叠加记忆、混合 RAG、风控人工审核、内容安全与可观测闭环。
 
 ---
 
@@ -60,7 +60,7 @@ flowchart LR
 ## 3. 项目目录骨架
 
 ```text
-E-commerce-Smart-Agent/
+Smart-Agent/
 ├── app/                      # FastAPI 后端（async-first）
 │   ├── api/                  # REST / SSE / Admin 路由
 │   ├── agents/               # 专家 Agent（order/product/cart/...）
