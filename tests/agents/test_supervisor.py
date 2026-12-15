@@ -129,3 +129,47 @@ async def test_supervisor_routes_with_enum_value(supervisor):
     updated = result["updated_state"]
     assert updated["next_agent"] == "order_agent"
     assert are_independent("ORDER", "ORDER") is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("intent", "question"),
+    [
+        ("OTHER", "推荐运动服"),
+        ("POLICY", "有没有速干运动衫"),
+        ("PROMOTION", "帮我选购一件运动服"),
+    ],
+)
+async def test_supervisor_overrides_misrouted_shopping_to_product(supervisor, intent, question):
+    """Shopping questions mislabeled as OTHER/POLICY/PROMOTION must go to product."""
+    state = make_agent_state(
+        question=question,
+        intent_result={"primary_intent": intent},
+        slots={},
+    )
+    result = await supervisor.process(state)
+    updated = result["updated_state"]
+    assert updated["next_agent"] == "product"
+    assert "product" in updated["pending_agent_results"]
+
+
+@pytest.mark.asyncio
+async def test_supervisor_disabled_product_does_not_fallback_to_policy(supervisor, monkeypatch):
+    """Domain agent outage must not silently answer via policy RAG."""
+
+    async def _enabled(name: str) -> bool:
+        return name != "product"
+
+    monkeypatch.setattr("app.agents.config_loader.is_agent_enabled", _enabled)
+
+    state = make_agent_state(
+        question="推荐运动服",
+        intent_result={"primary_intent": "PRODUCT"},
+        slots={},
+    )
+    result = await supervisor.process(state)
+    updated = result["updated_state"]
+    assert updated["next_agent"] is None
+    assert "暂不可用" in result["response"]
+    assert updated.get("answer") == result["response"]
+    assert updated.get("supervisor_reasoning") == "product_disabled_no_policy_fallback"

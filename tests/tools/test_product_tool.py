@@ -169,6 +169,51 @@ async def test_product_tool_with_filters(qdrant_client):
 
 
 @pytest.mark.asyncio
+async def test_product_tool_low_score_returns_not_found(qdrant_client):
+    """Weak cosine hits must not be treated as successful product matches."""
+    client, collection_name = qdrant_client
+    await client.create_collection(
+        collection_name=collection_name,
+        vectors_config={"dense": VectorParams(size=1024, distance=Distance.COSINE)},
+    )
+    await client.upsert(
+        collection_name=collection_name,
+        points=[
+            PointStruct(
+                id=1,
+                vector={"dense": [0.1] * 1024},
+                payload={
+                    "name": "无关商品",
+                    "description": "占位",
+                    "price": 1.0,
+                    "category": "其他",
+                    "sku": "X-1",
+                    "in_stock": True,
+                    "attributes": {},
+                },
+            )
+        ],
+    )
+
+    class OrthogonalEmbedder:
+        async def aembed_query(self, _text):
+            # Nearly orthogonal to [0.1]*1024 → very low cosine similarity.
+            return [1.0] + [0.0] * 1023
+
+    tool = ProductTool(
+        qdrant_client=client,
+        embedder=OrthogonalEmbedder(),
+        collection_name=collection_name,
+        min_score=0.35,
+    )
+    state = make_agent_state(question="推荐运动服")
+    result = await tool.execute(state)
+
+    assert result.output["status"] == "not_found"
+    assert result.output["products"] == []
+
+
+@pytest.mark.asyncio
 async def test_product_tool_uses_rewriter_when_available(qdrant_client):
     client, collection_name = qdrant_client
     await client.create_collection(

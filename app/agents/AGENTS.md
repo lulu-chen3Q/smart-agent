@@ -30,6 +30,7 @@ Expert agent fleet based on `BaseAgent` ABC covering orders, policies, products,
 | Account | `@app/agents/account.py` + `@app/tools/account_tool.py` | User account management |
 | Policy | `@app/agents/policy.py` | Policy Q&A via RAG retrieval |
 | Supervisor | `@app/agents/supervisor.py` | Serial/parallel dispatch logic |
+| Routing guards | `@app/agents/routing_guards.py` | Shared shopping-vs-policy heuristics to prevent cross-domain routing |
 | Intent router | `@app/agents/router.py` | `IntentRouterAgent`; handles greeting personalization, retry logic, disabled agent fallback, and iteration limits |
 | Config hot-reload | `@app/agents/config_loader.py` | Redis-cached routing rules and system prompts (60s TTL) |
 | Experiment prompts | `@app/agents/base.py` | `BaseAgent._resolve_experiment_prompt()` resolves experiment variant prompts from database |
@@ -86,10 +87,13 @@ The `SupervisorAgent` (see `@app/agents/supervisor.py`) routes intents to agents
 
 The `IntentRouterAgent` (`@app/agents/router.py`) produces these intent strings from user input.
 
+**Cross-domain isolation**: If primary intent is `POLICY` / `OTHER` / `PROMOTION` but `looks_like_product_query(question)` is true, Supervisor overrides to `product`. Domain agents in `_NO_POLICY_FALLBACK_AGENTS` must not silently fall back to `policy_agent` when disabled. `PolicyAgent` refuses product-scoped questions without calling policy RAG. See `@docs/explanation/architecture/system-flows/routing-retrieval-isolation.md`.
+
 ## Anti-Patterns
 
 - **Cross-layer coupling**: `supervisor.py` should minimize direct imports from `@app/graph/parallel.py`; prefer dependency injection for dispatch planning.
 - **Direct DB access in agents**: Agents should not bypass the tool/service layer to access the database directly.
+- **Policy RAG as product fallback**: Never answer shopping/recommendation queries from `knowledge_chunks`; keep `product_catalog` and policy collections isolated.
 - **Stale AGENTS.md**: Adding a new agent without updating this file and the corresponding test suite.
 
 ## Related Files

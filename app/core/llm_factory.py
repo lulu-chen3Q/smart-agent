@@ -8,6 +8,11 @@ from langchain_openai import ChatOpenAI
 from app.core.config import settings
 
 
+def _is_deepseek_endpoint() -> bool:
+    """Return True when the configured OpenAI-compatible base URL is DeepSeek."""
+    return "deepseek" in settings.OPENAI_BASE_URL.lower()
+
+
 def create_openai_llm(
     model: str | None = None,
     *,
@@ -30,6 +35,13 @@ def create_openai_llm(
         llm_kwargs["max_retries"] = max_retries
     if "anthropic" in settings.OPENAI_BASE_URL.lower():
         llm_kwargs["extra_headers"] = {"anthropic-beta": "prompt-caching-2024-07-31"}
+    # DeepSeek Flash/V4 thinking mode rejects tool_choice used by agent tool calling.
+    if _is_deepseek_endpoint():
+        extra_body = dict(llm_kwargs.get("extra_body") or {})
+        thinking = dict(extra_body.get("thinking") or {})
+        thinking.setdefault("type", "disabled")
+        extra_body["thinking"] = thinking
+        llm_kwargs["extra_body"] = extra_body
 
     llm = ChatOpenAI(**llm_kwargs)
 

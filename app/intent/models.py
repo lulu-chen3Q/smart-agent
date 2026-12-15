@@ -62,7 +62,7 @@ class IntentResult(BaseModel):
     """意图识别结果"""
 
     primary_intent: IntentCategory
-    secondary_intent: IntentAction
+    secondary_intent: IntentAction = IntentAction.CONSULT
     tertiary_intent: str | None = None
     confidence: float = 0.0
     slots: dict[str, Any] | None = Field(default_factory=dict)

@@ -9,6 +9,9 @@ from app.tools.base import BaseTool, ToolResult
 
 logger = logging.getLogger(__name__)
 
+# Drop weak cosine hits so the agent does not invent products from noise.
+_MIN_PRODUCT_SCORE = 0.35
+
 
 class ProductTool(BaseTool):
     name = "product"
@@ -20,11 +23,13 @@ class ProductTool(BaseTool):
         rewriter: Any | None = None,
         embedder: Any | None = None,
         collection_name: str = "product_catalog",
+        min_score: float = _MIN_PRODUCT_SCORE,
     ):
         self._qdrant = qdrant_client
         self._rewriter = rewriter
         self._embedder = embedder
         self.collection_name = collection_name
+        self.min_score = min_score
 
     async def _get_client(self) -> AsyncQdrantClient:
         if self._qdrant is None:
@@ -91,6 +96,9 @@ class ProductTool(BaseTool):
 
             products = []
             for point in results.points:
+                score = float(point.score or 0.0)
+                if score < self.min_score:
+                    continue
                 payload = point.payload or {}
                 products.append(
                     {
@@ -102,7 +110,17 @@ class ProductTool(BaseTool):
                         "sku": payload.get("sku", ""),
                         "in_stock": payload.get("in_stock", False),
                         "attributes": payload.get("attributes", {}),
-                        "score": point.score,
+                        "score": score,
+                    }
+                )
+
+            if not products:
+                return ToolResult(
+                    output={
+                        "status": "not_found",
+                        "reason": "未在商品目录中找到足够相关的商品",
+                        "products": [],
+                        "query": query,
                     }
                 )
 

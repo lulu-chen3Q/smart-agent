@@ -12,7 +12,8 @@ PRODUCT_SYSTEM_PROMPT = """你是专业的商品查询助手。
 2. 如果用户询问具体参数且目录中有该参数，直接作答
 3. 如果参数不在目录中，基于检索到的商品描述进行推理并明确说明
 4. 严禁编造不存在的商品信息
-5. 语气友好，帮助用户找到合适的商品"""
+5. 语气友好，帮助用户找到合适的商品
+6. 只能依据商品目录结果回答；禁止引用退换货政策或其他业务域知识冒充商品推荐"""
 
 
 class ProductAgent(BaseAgent):
@@ -29,14 +30,15 @@ class ProductAgent(BaseAgent):
         tool_result = await self.tool_registry.execute("product", state)
         output = tool_result.output
 
-        if output.get("status") == "not_found":
-            response_text = "抱歉，未找到相关商品。请尝试使用其他关键词搜索。"
+        if output.get("status") in {"not_found", "error"}:
+            reason = output.get("reason") or "未找到相关商品"
+            response_text = f"抱歉，{reason}。请尝试使用其他关键词搜索（例如「速干运动衫」）。"
         elif output.get("direct_answer"):
             response_text = output["direct_answer"]
         else:
             products = output.get("products", [])
             if not products:
-                response_text = "抱歉，未找到匹配的商品。"
+                response_text = "抱歉，未找到匹配的商品。请换个关键词再试。"
             else:
                 response_text = self._format_product_list(products)
 

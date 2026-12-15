@@ -14,6 +14,7 @@
 - [管理员后台操作指南](./how-to-guides/admin-operations.md)
 
 ### 开发者与架构师
+- [项目骨架：痛点 · 目录 · 流程](./explanation/architecture/project-skeleton.md) — 解决什么问题、目录骨架、主流程图（速览）
 - [系统架构](./explanation/architecture/) — 整体架构图、数据模型、交互流程
 - [Prompt Engineering](./explanation/prompt-engineering/) — Prompt 现状、最佳实践与改进路线图
 - [Context Engineering](./explanation/context-engineering/) — 上下文管理、预算控制与优化策略

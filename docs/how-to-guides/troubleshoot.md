@@ -62,8 +62,11 @@ uv run celery -A app.celery_app inspect ping
 - 检查是否存在长时间未提交的事务
 
 ### 检索结果为空
-- 确认 Qdrant 集合存在：`scripts/etl_qdrant.py`
-- 检查 `QDRANT_COLLECTION_NAME` 配置
+- 确认已灌库：
+  - 政策/知识：`uv run python scripts/etl_qdrant.py --dir data`
+  - 商品目录：`uv run python scripts/seed_product_catalog.py`
+- LLM 若使用 DeepSeek：必须配置 `DASHSCOPE_API_KEY`（或 `EMBEDDING_BASE_URL` + `EMBEDDING_API_KEY`），DeepSeek 无 embeddings
+- 检查 Qdrant 集合：`knowledge_chunks`、`product_catalog`（仅有 `conversation_memory` 说明未灌库）
 - 查看知识库文档同步状态：`/admin/knowledge`
 
 ### Celery 任务堆积

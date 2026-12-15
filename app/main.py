@@ -81,8 +81,22 @@ async def lifespan(app: FastAPI):
 
     try:
         redis_client = create_redis_client()
-        checkpointer = OptimizedRedisCheckpoint(redis_client=redis_client)
-        await checkpointer.setup()
+        try:
+            checkpointer = OptimizedRedisCheckpoint(redis_client=redis_client)
+            await checkpointer.setup()
+        except Exception as exc:
+            # Local Redis without RediSearch/RedisJSON cannot host AsyncRedisSaver.
+            from langgraph.checkpoint.memory import MemorySaver
+            from redis.exceptions import ResponseError
+
+            if isinstance(exc, ResponseError) or "FT." in str(exc):
+                logger.warning(
+                    "Redis Stack modules unavailable (%s); falling back to MemorySaver",
+                    exc,
+                )
+                checkpointer = MemorySaver()
+            else:
+                raise
 
         llm = create_openai_llm()
         eval_llm = create_openai_llm(model=settings.CONFIDENCE.EVALUATION_MODEL)
@@ -94,9 +108,52 @@ async def lifespan(app: FastAPI):
         router_agent = IntentRouterAgent(
             intent_service=intent_service, llm=llm, structured_manager=structured_manager
         )
-        retriever = create_retriever(
-            llm=llm, redis_client=redis_client, cache_manager=cache_manager
-        )
+        try:
+            retriever = create_retriever(
+                llm=llm, redis_client=redis_client, cache_manager=cache_manager
+            )
+        except Exception as exc:
+            logger.warning(
+                "Hybrid retriever init failed (%s); building dense-only fallback",
+                exc,
+            )
+            from app.core.config import settings as _settings
+            from app.core.llm_factory import create_openai_llm as _create_llm
+            from app.retrieval.client import QdrantKnowledgeClient
+            from app.retrieval.embeddings import create_embedding_model
+            from app.retrieval.reranker import QwenReranker
+            from app.retrieval.retriever import HybridRetriever
+            from app.retrieval.rewriter import QueryRewriter
+
+            class _EmptySparseEmbedder:
+                async def aembed(self, texts: list[str]) -> list:
+                    from qdrant_client import models
+
+                    return [models.SparseVector(indices=[], values=[]) for _ in texts]
+
+            retriever = HybridRetriever(
+                qdrant_client=QdrantKnowledgeClient(
+                    url=_settings.QDRANT_URL,
+                    collection_name=_settings.QDRANT_COLLECTION_NAME,
+                    api_key=_settings.QDRANT_API_KEY.get_secret_value(),
+                ),
+                dense_embedder=create_embedding_model(),
+                sparse_embedder=_EmptySparseEmbedder(),
+                reranker=QwenReranker(
+                    api_key=_settings.DASHSCOPE_API_KEY.get_secret_value(),
+                    base_url=_settings.RERANK_BASE_URL,
+                    model=_settings.RERANK_MODEL,
+                ),
+                rewriter=QueryRewriter(
+                    llm=_create_llm(
+                        model=_settings.REWRITE_MODEL,
+                        timeout=_settings.REWRITE_TIMEOUT,
+                    ),
+                    redis_client=redis_client,
+                ),
+                use_multi_query=_settings.RETRIEVER_MULTI_QUERY,
+                cache_manager=cache_manager,
+            )
 
         app.state.manager = get_manager()
 
@@ -118,7 +175,14 @@ async def lifespan(app: FastAPI):
         tool_registry.register(LogisticsTool())
         tool_registry.register(AccountTool())
         tool_registry.register(PaymentTool())
-        tool_registry.register(ProductTool(rewriter=retriever.rewriter))
+        from app.retrieval.embeddings import create_embedding_model
+
+        tool_registry.register(
+            ProductTool(
+                rewriter=retriever.rewriter,
+                embedder=create_embedding_model(allow_zero_fallback=True),
+            )
+        )
         tool_registry.register(CartTool())
         tool_registry.register(ComplaintTool())
         app.state.tool_registry = tool_registry
@@ -168,8 +232,8 @@ async def lifespan(app: FastAPI):
             logger.info("Warming up LLM...")
             await llm.ainvoke([{"role": "user", "content": "Hello"}])
             logger.info("LLM warm-up complete.")
-        except (TimeoutError, OSError):
-            logger.warning("LLM warm-up failed, will warm up on first request")
+        except Exception:
+            logger.warning("LLM warm-up failed, will warm up on first request", exc_info=True)
 
         yield
     finally:

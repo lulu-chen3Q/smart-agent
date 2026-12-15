@@ -3,6 +3,7 @@ import logging
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from app.agents.base import BaseAgent
+from app.agents.routing_guards import looks_like_product_query
 from app.graph.parallel import plan_dispatch
 from app.models.state import AgentProcessResult, AgentState
 
@@ -21,6 +22,11 @@ _INTENT_TO_AGENT: dict[str, str] = {
     "COMPLAINT": "complaint",
     "OTHER": "policy_agent",
 }
+
+# Domain specialists must not silently fall back to policy RAG (causes cross-domain answers).
+_NO_POLICY_FALLBACK_AGENTS = frozenset(
+    {"product", "order_agent", "cart", "logistics", "account", "payment", "complaint"}
+)
 
 
 class SupervisorAgent(BaseAgent):
@@ -64,7 +70,39 @@ class SupervisorAgent(BaseAgent):
         primary_agent = await get_target_agent_for_intent(
             primary_str, fallback=_INTENT_TO_AGENT.get(primary_str, "policy_agent")
         )
+        # Correct common mis-routes: shopping questions labeled POLICY/OTHER → product.
+        question = state.get("question") or ""
+        if primary_str in {"POLICY", "OTHER", "PROMOTION"} and looks_like_product_query(question):
+            logger.info(
+                "Supervisor override intent=%s → product for shopping question: %s",
+                primary_str,
+                question[:80],
+            )
+            primary_str = "PRODUCT"
+            primary_agent = "product"
+
         if not await is_agent_enabled(primary_agent):
+            if primary_agent in _NO_POLICY_FALLBACK_AGENTS:
+                logger.warning(
+                    "Agent %s is disabled; refusing policy fallback for domain intent=%s",
+                    primary_agent,
+                    primary_str,
+                )
+                msg = (
+                    f"当前「{primary_agent}」服务暂不可用，请稍后重试。"
+                    "如需咨询退换货政策，请明确说明政策问题。"
+                )
+                return {
+                    "response": msg,
+                    "updated_state": {
+                        "next_agent": None,
+                        "execution_mode": "serial",
+                        "pending_agent_results": [],
+                        "supervisor_reasoning": f"{primary_agent}_disabled_no_policy_fallback",
+                        "answer": msg,
+                        "needs_human_transfer": False,
+                    },
+                }
             logger.info("Agent %s is disabled, falling back to policy_agent", primary_agent)
             primary_agent = "policy_agent"
             if not await is_agent_enabled(primary_agent):

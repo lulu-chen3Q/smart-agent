@@ -61,7 +61,7 @@ async def main():
 
     await qdrant_client.upsert_chunks(points)
     logger.info("Seeded %s products into %s", len(products), COLLECTION_NAME)
-    print(f"✅ Seeded {len(products)} products into {COLLECTION_NAME}")
+    print(f"Seeded {len(products)} products into {COLLECTION_NAME}")
     await qdrant_client.aclose()
 
 

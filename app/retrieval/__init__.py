@@ -5,10 +5,16 @@ from app.retrieval.embeddings import create_embedding_model
 from app.retrieval.reranker import QwenReranker
 from app.retrieval.retriever import HybridRetriever
 from app.retrieval.rewriter import QueryRewriter
-from app.retrieval.sparse_embedder import SparseTextEmbedder
 
 
 def create_retriever(llm, redis_client=None, cache_manager=None) -> HybridRetriever:
+    """Create the hybrid retriever.
+
+    Sparse embedder is imported lazily so ``onnxruntime`` / ``fastembed`` DLL
+    failures do not block unrelated app imports (API boot, Celery base).
+    """
+    from app.retrieval.sparse_embedder import SparseTextEmbedder
+
     _ = llm
     return HybridRetriever(
         qdrant_client=QdrantKnowledgeClient(
@@ -16,12 +22,16 @@ def create_retriever(llm, redis_client=None, cache_manager=None) -> HybridRetrie
             collection_name=settings.QDRANT_COLLECTION_NAME,
             api_key=settings.QDRANT_API_KEY.get_secret_value(),
         ),
-        dense_embedder=create_embedding_model(),
+        dense_embedder=create_embedding_model(allow_zero_fallback=True),
         sparse_embedder=SparseTextEmbedder(),
         reranker=QwenReranker(
-            api_key=settings.DASHSCOPE_API_KEY.get_secret_value(),
+            api_key=(
+                settings.DASHSCOPE_API_KEY.get_secret_value()
+                or settings.OPENAI_API_KEY.get_secret_value()
+            ),
             base_url=settings.RERANK_BASE_URL,
             model=settings.RERANK_MODEL,
+            timeout=settings.RERANK_TIMEOUT,
         ),
         rewriter=QueryRewriter(
             llm=create_openai_llm(

@@ -23,6 +23,7 @@ const WELCOME_MESSAGE: Message = {
 interface StreamToken {
   token?: string
   type?: string
+  error?: string
 }
 
 interface StreamMetadata {
@@ -127,7 +128,16 @@ export function useChat(): UseChatReturn {
 
                 try {
                   const parsed = JSON.parse(data) as StreamToken | StreamMetadata
-                  if ('token' in parsed && parsed.token) {
+                  if ('error' in parsed && parsed.error) {
+                    fullContent = parsed.error
+                    setMessages((prev) =>
+                      prev.map((msg) =>
+                        msg.id === assistantMessageId
+                          ? { ...msg, content: fullContent, isStreaming: false }
+                          : msg
+                      )
+                    )
+                  } else if ('token' in parsed && parsed.token) {
                     fullContent += parsed.token
                     setMessages((prev) =>
                       prev.map((msg) =>
@@ -167,6 +177,17 @@ export function useChat(): UseChatReturn {
           )
         )
       } finally {
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === assistantMessageId && !msg.content.trim()
+              ? {
+                  ...msg,
+                  content: '暂时没有生成有效回复，请换一种问法或稍后重试。',
+                  isStreaming: false,
+                }
+              : { ...msg, isStreaming: msg.id === assistantMessageId ? false : msg.isStreaming }
+          )
+        )
         setIsLoading(false)
       }
     },

@@ -76,7 +76,7 @@ async def process_file(
     start_id: int,
 ) -> tuple[int, bool]:
     """Process a single file: load, split, embed, upsert."""
-    print(f"🚀 [Start] Processing file: {source_name}")
+    print(f"[Start] Processing file: {source_name}")
     next_id = start_id
     try:
         docs = load_documents(file_path)
@@ -87,9 +87,9 @@ async def process_file(
         )
         split_docs = text_splitter.split_documents(docs)
         total_chunks = len(split_docs)
-        print(f"  📄 Split complete: {total_chunks} chunks")
+        print(f"  Split complete: {total_chunks} chunks")
         if total_chunks == 0:
-            print("  ⚠️ Warning: file is empty or unreadable")
+            print("  Warning: file is empty or unreadable")
             return next_id, True
 
         for i in range(0, total_chunks, BATCH_SIZE):
@@ -104,11 +104,11 @@ async def process_file(
                     batch_metas.append({"page": page, "chunk_index": i + idx})
 
             if not batch_texts:
-                print(f"  ⚠️ Skipping empty batch {i}")
+                print(f"  Skipping empty batch {i}")
                 continue
 
             print(
-                f"  🧠 Embedding batch {i // BATCH_SIZE + 1} (valid chunks: {len(batch_texts)})..."
+                f"  Embedding batch {i // BATCH_SIZE + 1} (valid chunks: {len(batch_texts)})..."
             )
             dense_vectors, sparse_vectors = await asyncio.gather(
                 embed_dense_with_retry(batch_texts),
@@ -135,11 +135,11 @@ async def process_file(
 
             await upsert_with_retry(qdrant_client, points)
 
-        print(f"✅ [Done] {source_name} processed")
+        print(f"[Done] {source_name} processed")
     except asyncio.CancelledError:
         raise
     except Exception:
-        logger.exception(f"❌ [Error] Failed to process file {file_path}")
+        logger.exception(f"[Error] Failed to process file {file_path}")
         return next_id, False
     return next_id, True
 
@@ -153,7 +153,7 @@ async def main(base_dir: str = "data", recreate: bool = True):
     for ext in ["*.txt", "*.md", "*.json", "*.pdf"]:
         all_files.extend(glob.glob(os.path.join(base_dir, "**", ext), recursive=True))
 
-    print(f"📂 Found {len(all_files)} files to process...")
+    print(f"Found {len(all_files)} files to process...")
 
     qdrant_client = QdrantKnowledgeClient(
         url=settings.QDRANT_URL,
@@ -166,6 +166,7 @@ async def main(base_dir: str = "data", recreate: bool = True):
         else:
             await qdrant_client.ensure_collection()
         sparse_embedder = SparseTextEmbedder()
+        print(f"Sparse backend: {sparse_embedder.backend}")
 
         next_id = 0
         failed_files = []
@@ -180,7 +181,7 @@ async def main(base_dir: str = "data", recreate: bool = True):
         if failed_files:
             raise RuntimeError(f"ETL failed for files: {failed_files}")
 
-        print(f"✅ All files processed, total {next_id} chunks written")
+        print(f"All files processed, total {next_id} chunks written")
     finally:
         await qdrant_client.client.close()
 

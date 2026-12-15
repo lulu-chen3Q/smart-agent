@@ -84,11 +84,40 @@ celery_app.conf.update(
     },
 )
 
-# Configure LangSmith tracing for Celery workers BEFORE autodiscover (env vars must be set before potential langchain imports)
+# Configure LangSmith tracing for Celery workers BEFORE task imports
+# (env vars must be set before potential langchain imports).
 setup_celery_langsmith_tracing()
 
-# 自动发现任务
-celery_app.autodiscover_tasks(["app.tasks"])
+
+def _import_task_modules() -> None:
+    """Import task modules after ``celery_app`` exists to avoid circular imports."""
+    import importlib
+    import logging
+
+    logger = logging.getLogger(__name__)
+    modules = (
+        "app.tasks.alert_tasks",
+        "app.tasks.autoheal_tasks",
+        "app.tasks.checkpoint_tasks",
+        "app.tasks.continuous_improvement_tasks",
+        "app.tasks.evaluation_tasks",
+        "app.tasks.knowledge_tasks",
+        "app.tasks.memory_tasks",
+        "app.tasks.notifications",
+        "app.tasks.observability_tasks",
+        "app.tasks.prompt_effect_tasks",
+        "app.tasks.refund_tasks",
+        "app.tasks.shadow_tasks",
+    )
+    for module_name in modules:
+        try:
+            importlib.import_module(module_name)
+        except Exception:
+            # Keep worker bootable when optional native deps (e.g. onnxruntime) fail.
+            logger.exception("Failed to import Celery task module %s", module_name)
+
+
+_import_task_modules()
 
 # Instrument Celery with OpenTelemetry tracing
 setup_celery_tracing()

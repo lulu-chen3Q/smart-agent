@@ -9,6 +9,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
 from app.agents.base import BaseAgent
+from app.agents.routing_guards import looks_like_product_query
 from app.core.tracing import build_llm_config
 from app.intent.few_shot_loader import load_agent_examples
 from app.models.state import AgentProcessResult, AgentState
@@ -28,7 +29,13 @@ POLICY_SYSTEM_PROMPT = """你是专业的电商政策咨询专家。
 7. 不要输出思考过程或分析步骤
 8. 【强制】每个事实性陈述后必须附带引用标记 [来源: X]
 9. 【强制】如果参考信息不足以完整回答问题，必须明确说明"根据现有信息，无法确定..."
+10. 【强制】你只回答退换货、运费、售后政策、活动规则等政策问题；禁止推荐商品、介绍商品参数或把政策内容改写成商品推荐。
 """
+
+_OUT_OF_SCOPE_PRODUCT = (
+    "您这个问题更像是在找商品，我这边只负责政策咨询。"
+    "请换个说法查询商品（例如「搜索速干运动衫」），或直接问退换货/运费等政策。"
+)
 
 _RELEVANCE_THRESHOLD = 0.3
 _ADEQUACY_CONFIDENCE_THRESHOLD = 0.6
@@ -89,6 +96,28 @@ class PolicyAgent(BaseAgent):
         if override:
             self._dynamic_system_prompt = override
         question = state.get("question", "")
+
+        # Guard against intent mis-route: do not answer product shopping with policy RAG.
+        if looks_like_product_query(question):
+            latency_ms = (time.perf_counter() - start_time) * 1000
+            logger.info(
+                "[PolicyAgent] Rejecting product-scoped question without policy RAG: %s",
+                question[:80],
+            )
+            return {
+                "response": _OUT_OF_SCOPE_PRODUCT,
+                "updated_state": {
+                    "answer": _OUT_OF_SCOPE_PRODUCT,
+                    "retrieval_result": {"chunks": [], "similarities": [], "sources": []},
+                    "self_rag": {
+                        "retrieval_adequacy": "no",
+                        "adequacy_confidence": 1.0,
+                        "adequacy_reason": "out_of_scope_product_query",
+                        "fallback_triggered": True,
+                        "latency_ms": latency_ms,
+                    },
+                },
+            }
 
         retrieval_data = await self._retrieve_knowledge(state)
         chunks = retrieval_data["chunks"]

@@ -6,6 +6,7 @@
 - [退货申请与风控审核](./refund-audit.md)
 - [政策咨询（RAG）](./policy-rag.md)
 - [商品查询](./product-query.md)
+- [路由与检索串台治理](./routing-retrieval-isolation.md)
 - [购物车管理](./cart-management.md)
 - [并行多意图执行](./parallel-multi-intent.md)
 - [B 端知识库上传与同步](./knowledge-sync.md)

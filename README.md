@@ -37,6 +37,7 @@ E-commerce Smart Agent 是一个先进的全栈智能客服系统，旨在通过
 ## 文档
 
 - [快速开始](./docs/tutorials/quickstart.md)
+- [项目骨架：痛点 · 目录 · 流程](./docs/explanation/architecture/project-skeleton.md)
 - [系统架构](./docs/explanation/architecture/)
 - [Prompt Engineering 指南](./docs/explanation/prompt-engineering/)
 - [Context Engineering 指南](./docs/explanation/context-engineering/)

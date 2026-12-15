@@ -126,3 +126,6 @@ CACHEDIR.TAG
 
 # Local model caches
 models--*/
+
+# Compiled Windows launchers (rebuild with windows/build-exe.ps1)
+windows/*.exe

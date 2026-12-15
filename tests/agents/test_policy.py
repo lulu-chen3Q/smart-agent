@@ -132,6 +132,32 @@ async def test_process_with_empty_retrieval(mock_load_config):
 
 
 @pytest.mark.asyncio
+async def test_policy_agent_rejects_product_scoped_question_without_rag(mock_load_config):
+    """Mis-routed shopping questions must not be answered from policy knowledge."""
+    retriever = DeterministicRetriever(
+        results=[_Result("七天无理由退货", "return_policy.md", 0.99)]
+    )
+    retrieve_calls: list[str] = []
+    original_retrieve = retriever.retrieve
+
+    async def _tracking_retrieve(query, *args, **kwargs):
+        retrieve_calls.append(query)
+        return await original_retrieve(query, *args, **kwargs)
+
+    setattr(retriever, "retrieve", _tracking_retrieve)
+    agent = PolicyAgent(retriever=retriever, llm=_make_self_rag_llm())
+
+    state = make_agent_state(question="推荐运动服", user_id=1)
+    result = await agent.process(state)
+
+    assert "找商品" in result["response"] or "商品" in result["response"]
+    assert "七天" not in result["response"]
+    assert result["updated_state"]["retrieval_result"]["chunks"] == []
+    assert result["updated_state"]["self_rag"]["adequacy_reason"] == "out_of_scope_product_query"
+    assert retrieve_calls == []
+
+
+@pytest.mark.asyncio
 async def test_retrieve_knowledge_filters_low_score_chunks(mock_load_config):
     class LowScoreRetriever(DeterministicRetriever):
         async def retrieve(

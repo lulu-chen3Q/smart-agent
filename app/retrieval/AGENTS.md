@@ -22,7 +22,8 @@ Hybrid RAG retrieval system combining dense embeddings, sparse embeddings (BM25)
 |------|------|-------|
 | Hybrid retriever | `@app/retrieval/retriever.py` | `HybridRetriever` combining dense + sparse + reranker |
 | Embeddings | `@app/retrieval/embeddings.py` | Dense embedding model creation and caching |
-| Sparse embedder | `@app/retrieval/sparse_embedder.py` | Sparse/BM25 embedding generation |
+| Sparse embedder | `@app/retrieval/sparse_embedder.py` | Sparse/BM25 via fastembed; hash BM25 fallback when onnxruntime fails |
+| Dense embeddings | `@app/retrieval/embeddings.py` | Prefers DashScope when `DASHSCOPE_API_KEY` is set (DeepSeek has no embeddings) |
 | Reranker | `@app/retrieval/reranker.py` | Cross-encoder reranking for result refinement |
 | Query rewriter | `@app/retrieval/rewriter.py` | LLM-based query rewriting and expansion |
 | Qdrant client | `@app/retrieval/client.py` | Qdrant vector store client wrapper |

@@ -66,6 +66,13 @@ DASHSCOPE_API_KEY=...
 LLM_MODEL=qwen-plus
 EMBEDDING_MODEL=text-embedding-v3
 EMBEDDING_DIM=1024
+# Embedding 独立端点（LLM 走 DeepSeek 时需要；DeepSeek 无 embeddings API）
+# 留空且配置了 DASHSCOPE_API_KEY 时，自动使用 DashScope compatible-mode
+EMBEDDING_BASE_URL=
+EMBEDDING_API_KEY=
+EMBEDDING_TIMEOUT=30.0
+# auto | api | local — 无 DashScope 时可设 local 本地灌库
+EMBEDDING_PROVIDER=auto
 ```
 
 ## LangSmith / LangChain tracing

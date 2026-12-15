@@ -156,6 +156,14 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "qwen-plus"
     EMBEDDING_MODEL: str = "text-embedding-v3"
     EMBEDDING_DIM: int = 1024
+    # Optional dedicated embedding endpoint (DeepSeek LLM has no embeddings API).
+    # Empty = auto: use DashScope compatible-mode when DASHSCOPE_API_KEY is set,
+    # otherwise fall back to OPENAI_BASE_URL / OPENAI_API_KEY.
+    EMBEDDING_BASE_URL: str = ""
+    EMBEDDING_API_KEY: SecretStr = SecretStr("")
+    EMBEDDING_TIMEOUT: float = 30.0
+    # auto | api | local — auto uses local hash embeddings when no DashScope/embed key
+    EMBEDDING_PROVIDER: str = "auto"
 
     # Qdrant
     QDRANT_URL: str = "http://localhost:6333"
